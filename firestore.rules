@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSettings(data) {
+      return data.schoolName is string && data.schoolName.size() > 0 && data.schoolName.size() <= 200
+        && data.className is string && data.className.size() > 0 && data.className.size() <= 50
+        && (!('academicYear' in data) || (data.academicYear is string && data.academicYear.size() <= 50))
+        && (!('foundationName' in data) || (data.foundationName is string && data.foundationName.size() <= 200))
+        && (!('locationName' in data) || (data.locationName is string && data.locationName.size() <= 100))
+        && (!('principalName' in data) || (data.principalName is string && data.principalName.size() <= 150))
+        && (!('principalNip' in data) || (data.principalNip is string && data.principalNip.size() <= 50))
+        && (!('teacherName' in data) || (data.teacherName is string && data.teacherName.size() <= 150))
+        && (!('teacherNip' in data) || (data.teacherNip is string && data.teacherNip.size() <= 50))
+        && (!('headOfDepartment' in data) || (data.headOfDepartment is string && data.headOfDepartment.size() <= 150))
+        && (!('headOfDepartmentNip' in data) || (data.headOfDepartmentNip is string && data.headOfDepartmentNip.size() <= 50))
+        && (!('classLeader' in data) || (data.classLeader is string && data.classLeader.size() <= 150))
+        && (!('signatureDate' in data) || (data.signatureDate is string && data.signatureDate.size() <= 100))
+        && (!('schoolLat' in data) || (data.schoolLat is number && data.schoolLat >= -90 && data.schoolLat <= 90))
+        && (!('schoolLng' in data) || (data.schoolLng is number && data.schoolLng >= -180 && data.schoolLng <= 180))
+        && (!('allowedRadiusMeters' in data) || (data.allowedRadiusMeters is number && data.allowedRadiusMeters >= 0 && data.allowedRadiusMeters <= 50000))
+        && (!('attendancePassword' in data) || (data.attendancePassword is string && data.attendancePassword.size() <= 50))
+        && (!('adminPassword' in data) || (data.adminPassword is string && data.adminPassword.size() <= 50))
+        && (!('requirePassword' in data) || (data.requirePassword is bool))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 100));
+    }
+
+    function isValidStudent(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.no is number && data.no >= 1 && data.no <= 500
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 150
+        && data.gender is string && (data.gender == 'L' || data.gender == 'P')
+        && (!('nisn' in data) || (data.nisn is string && data.nisn.size() <= 50))
+        && (!('parentWhatsapp' in data) || (data.parentWhatsapp is string && data.parentWhatsapp.size() <= 50))
+        && (!('address' in data) || (data.address is string && data.address.size() <= 300))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300));
+    }
+
+    function isValidAttendance(data) {
+      return data.monthKey is string && data.monthKey.size() > 0 && data.monthKey.size() <= 50
+        && data.records is map
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 100));
+    }
+
+    function isValidHomeroomReport(data) {
+      return data.monthKey is string && data.monthKey.size() > 0 && data.monthKey.size() <= 50
+        && (!('schoolName' in data) || (data.schoolName is string && data.schoolName.size() <= 200))
+        && (!('homeroomTeacher' in data) || (data.homeroomTeacher is string && data.homeroomTeacher.size() <= 150))
+        && (!('majorClass' in data) || (data.majorClass is string && data.majorClass.size() <= 50))
+        && (!('month' in data) || (data.month is string && data.month.size() <= 50))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 100));
+    }
+
+    // Default catch-all: deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 1. School Settings Collection
+    match /settings/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create, update: if isValidId(docId) && isValidSettings(incoming());
+      allow delete: if isValidId(docId);
+    }
+
+    // 2. Students Collection
+    match /students/{studentId} {
+      allow get: if isValidId(studentId);
+      allow list: if true;
+      allow create, update: if isValidId(studentId) && isValidStudent(incoming());
+      allow delete: if isValidId(studentId);
+    }
+
+    // 3. Attendance Records Collection
+    match /attendance/{monthKey} {
+      allow get: if isValidId(monthKey);
+      allow list: if true;
+      allow create, update: if isValidId(monthKey) && isValidAttendance(incoming());
+      allow delete: if isValidId(monthKey);
+    }
+
+    // 4. Homeroom Monthly Reports Collection
+    match /homeroom_reports/{monthKey} {
+      allow get: if isValidId(monthKey);
+      allow list: if true;
+      allow create, update: if isValidId(monthKey) && isValidHomeroomReport(incoming());
+      allow delete: if isValidId(monthKey);
+    }
+
+    // 5. Test Connection Collection
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+    }
+  }
+}

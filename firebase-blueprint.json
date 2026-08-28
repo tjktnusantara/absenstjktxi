@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "settings": {
+      "title": "School Settings",
+      "description": "Stores school information, teacher details, homeroom leadership, department heads, and security password settings",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "foundationName": { "type": "string", "maxLength": 200 },
+        "className": { "type": "string", "maxLength": 50 },
+        "academicYear": { "type": "string", "maxLength": 50 },
+        "locationName": { "type": "string", "maxLength": 100 },
+        "principalName": { "type": "string", "maxLength": 150 },
+        "principalNip": { "type": "string", "maxLength": 50 },
+        "teacherName": { "type": "string", "maxLength": 150 },
+        "teacherNip": { "type": "string", "maxLength": 50 },
+        "headOfDepartment": { "type": "string", "maxLength": 150 },
+        "headOfDepartmentNip": { "type": "string", "maxLength": 50 },
+        "classLeader": { "type": "string", "maxLength": 150 },
+        "signatureDate": { "type": "string", "maxLength": 100 },
+        "schoolLat": { "type": "number" },
+        "schoolLng": { "type": "number" },
+        "allowedRadiusMeters": { "type": "number" },
+        "attendancePassword": { "type": "string", "maxLength": 50 },
+        "adminPassword": { "type": "string", "maxLength": 50 },
+        "requirePassword": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["schoolName", "className"]
+    },
+    "students": {
+      "title": "Students",
+      "description": "Stores student master data for the class including contact details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "no": { "type": "number" },
+        "name": { "type": "string", "maxLength": 150 },
+        "gender": { "type": "string", "enum": ["L", "P"] },
+        "nisn": { "type": "string", "maxLength": 50 },
+        "parentWhatsapp": { "type": "string", "maxLength": 50 },
+        "address": { "type": "string", "maxLength": 300 },
+        "note": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "no", "name", "gender"]
+    },
+    "attendance": {
+      "title": "Monthly Attendance Records",
+      "description": "Stores attendance status grid for a specific year and month",
+      "type": "object",
+      "properties": {
+        "monthKey": { "type": "string", "maxLength": 50 },
+        "records": { "type": "object" },
+        "updatedAt": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["monthKey", "records"]
+    },
+    "homeroom_reports": {
+      "title": "Homeroom Monthly Reports",
+      "description": "Stores monthly homeroom teacher report data",
+      "type": "object",
+      "properties": {
+        "monthKey": { "type": "string", "maxLength": 50 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "homeroomTeacher": { "type": "string", "maxLength": 150 },
+        "classLeader": { "type": "string", "maxLength": 150 },
+        "majorClass": { "type": "string", "maxLength": 50 },
+        "month": { "type": "string", "maxLength": 50 },
+        "signatureLocation": { "type": "string", "maxLength": 100 },
+        "signatureDate": { "type": "string", "maxLength": 100 },
+        "headOfDepartment": { "type": "string", "maxLength": 150 },
+        "headOfDepartmentNip": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["monthKey"]
+    }
+  },
+  "firestore": {
+    "/settings/{docId}": {
+      "schema": "settings",
+      "description": "School settings document"
+    },
+    "/students/{studentId}": {
+      "schema": "students",
+      "description": "Student master record"
+    },
+    "/attendance/{monthKey}": {
+      "schema": "attendance",
+      "description": "Monthly attendance recap records"
+    },
+    "/homeroom_reports/{monthKey}": {
+      "schema": "homeroom_reports",
+      "description": "Homeroom teacher monthly report document"
+    }
+  }
+}

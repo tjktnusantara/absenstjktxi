@@ -1,0 +1,10 @@
+{
+  "name": "Absensi SMKS Nusantara 1 Ciputat",
+  "description": "Aplikasi Absensi Siswa Kelas X TJKT 3 SMKS Nusantara 1 Ciputat dengan rekap laporan bulanan dan sistem kelola data siswa.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
